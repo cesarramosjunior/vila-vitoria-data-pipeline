@@ -1,0 +1,61 @@
+-- ============================================================
+-- Procedure: USP_DW_CARGA_FATOS_SAC
+-- Schema: DW_BI
+-- Papel: Carga full dos fatos do módulo de SAC (notas fiscais
+--        vinculadas e ocorrências/retornos de atendimento) a
+--        partir das views de staging homônimas
+-- ============================================================
+
+create or replace PROCEDURE USP_DW_CARGA_FATOS_SAC AS
+BEGIN
+
+-- LIMPANDO TABELAS "FATO"
+EXECUTE IMMEDIATE 'TRUNCATE TABLE FNOTAS_SAC'; 
+EXECUTE IMMEDIATE 'TRUNCATE TABLE FRETORNOS_SAC'; 
+
+-- POPULANDO A TABELA FNOTAS_SAC
+INSERT INTO FNOTAS_SAC 
+(
+    NUMNOTA,
+    CODCENCUS,
+    DTFATUR,
+    AD_DTRETORNO,
+    CODPARC,
+    CODVEICULO,
+    CODVEND,
+    TIPO_ENTREGA,
+    COD_TRANSPORTADORA,
+    COD_REGIAO,
+    COD_CENTRO_DE_RESULTADO,
+    COD_VENDEDOR,
+    VLRNOTA
+)
+SELECT * FROM BI_ST.FNOTAS_SAC;
+
+-- POPULANDO A TABELA FRETORNOS_SAC
+INSERT INTO FRETORNOS_SAC 
+(
+    NUREL,
+    CODPARC,
+    PEDIDO,
+    AD_TIPO,
+    TIPO_ENTREGA,
+    ORDEMCARGA,
+    COD_TRANSPORTADORA,
+    COD_REGIAO,
+    COD_OCORRENCIA,
+    COD_CENTRO_DE_RESULTADO,
+    COD_USUARIO,
+    COD_VENDEDOR,
+    COD_ATENDENTE,
+    SITUACAO,
+    PENDENTE,
+    DATA_ABERTURA_OCORRENCIA,
+    DATA_FECHAMENTO_OCORRENCIA,
+    STATUS_PRAZO,
+    COMENTARIOS
+)
+SELECT * FROM BI_ST.FRETORNOS_SAC;
+
+COMMIT;
+END;

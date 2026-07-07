@@ -1,0 +1,246 @@
+{
+  "name": "Carga DW-IA",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "Fluxo de carga DW-IA\n",
+        "height": 432,
+        "width": 1312,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -960,
+        -304
+      ],
+      "typeVersion": 1,
+      "id": "e9f921c3-b7dc-43cf-98d5-3a6d69e5b200",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "amount": 3,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -496,
+        -160
+      ],
+      "id": "fc483526-f0c8-47ae-84d0-08e1ab93498c",
+      "name": "Espera o resultado",
+      "webhookId": "8a773f39-f6f0-40cd-879c-9c6976aaa7bc"
+    },
+    {
+      "parameters": {
+        "url": "http://192.168.1.91:5680/resultado",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -288,
+        -160
+      ],
+      "id": "ba749910-b8f0-44e0-ade8-3a82dcb64c07",
+      "name": "Trás o resultado"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "190d5e16-1ba7-46cb-992c-be69d4ae7612",
+              "leftValue": "={{ $json.sucesso }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -80,
+        -160
+      ],
+      "id": "c413c228-536c-401e-a5ff-efd31f2eb144",
+      "name": "Verifica se teve sucesso ou erro"
+    },
+    {
+      "parameters": {
+        "fromEmail": "bi@vilavitoria.com.br",
+        "toEmail": "bi@vilavitoria.com.br, lazaro@vilavitoria.com.br",
+        "subject": "Carga DW-IA concluída com sucesso",
+        "html": "=<h2>✅ Carga DW-IA concluída com sucesso</h2>\n<p>A carga automática de dados foi executada com sucesso em todas as tabelas.</p>\n<p><strong>Data/Hora:</strong> {{ $now.format('dd/MM/yyyy HH:mm') }}</p>\n<p><strong>Detalhes da execução:</strong></p>\n<pre style=\"background:#f4f4f4; padding:10px; border-radius:5px; white-space:pre-wrap;\">{{ $json.saida }}</pre>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        128,
+        -256
+      ],
+      "id": "e69c2b7d-f5f8-4485-bb28-0b579b46ef48",
+      "name": "Se deu certo, envia email de sucesso!",
+      "webhookId": "8d397699-2376-4094-b26f-cb659ecbc792",
+      "credentials": {
+        "smtp": {
+          "id": "g6LVFisD3UCK7Bxj",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "bi@vilavitoria.com.br",
+        "toEmail": "bi@vilavitoria.com.br, lazaro@vilavitoria.com.br",
+        "subject": "🚨 Carga DW-IA com ERRO",
+        "html": "=<h2>🚨 Carga DW-IA com ERRO</h2>\n<p>A carga automática de dados apresentou erro durante a execução.</p>\n<p><strong>Data/Hora:</strong> {{ $now.format('dd/MM/yyyy HH:mm') }}</p>\n<p><strong>Mensagem de erro:</strong></p>\n<pre style=\"background:#fde8e8; padding:10px; border-radius:5px; white-space:pre-wrap; color:#c0392b;\">{{ $json.erro }}</pre>\n<p><strong>Saída completa da execução:</strong></p>\n<pre style=\"background:#f4f4f4; padding:10px; border-radius:5px; white-space:pre-wrap;\">{{ $json.saida }}</pre>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        128,
+        -64
+      ],
+      "id": "6bfccccc-f7c4-41ed-b972-651b8e6d837c",
+      "name": "Se deu erro, envia email com o erro",
+      "webhookId": "a9ff2dad-41dd-414d-8274-6031adac5f63",
+      "credentials": {
+        "smtp": {
+          "id": "g6LVFisD3UCK7Bxj",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://192.168.1.91:5680/rodar-carga",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -704,
+        -160
+      ],
+      "id": "fe7ae569-f6e0-48c4-be6f-da842296bf0d",
+      "name": "Roda a carga"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -896,
+        -160
+      ],
+      "id": "043e9e3e-817c-4153-97de-bd0b27ad7830",
+      "name": "Schedule Trigger | Disparo às 08h"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Espera o resultado": {
+      "main": [
+        [
+          {
+            "node": "Trás o resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trás o resultado": {
+      "main": [
+        [
+          {
+            "node": "Verifica se teve sucesso ou erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verifica se teve sucesso ou erro": {
+      "main": [
+        [
+          {
+            "node": "Se deu certo, envia email de sucesso!",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Se deu erro, envia email com o erro",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Roda a carga": {
+      "main": [
+        [
+          {
+            "node": "Espera o resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger | Disparo às 08h": {
+      "main": [
+        [
+          {
+            "node": "Roda a carga",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "6e092000-f4b0-46b9-8a6e-499e47876d5b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "746010d5f31ee9d1e0229e50a2cc646edcd91f086ee643392fbd3a17bab69783"
+  },
+  "nodeGroups": [],
+  "id": "KUxcSKPJ3X3MFXrw",
+  "tags": []
+}

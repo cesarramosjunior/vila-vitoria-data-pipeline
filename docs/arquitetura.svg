@@ -1,0 +1,132 @@
+<svg width="1400" height="760" viewBox="0 0 1400 760" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>Arquitetura do pipeline de dados Vila Vitória</title>
+<desc>Diagrama mostrando o fluxo de dados desde os sistemas de produção (ERP e WMS) passando pelo Oracle Staging, depois para o DW BI e DW IA, até o consumo final em Power BI e agentes de IA.</desc>
+
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="#5f6368" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+  <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="#1a73e8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+  <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="#e37400" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+  <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="#1e8e3e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+  <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="#8430ce" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+</defs>
+
+<rect width="1400" height="760" fill="#ffffff"/>
+
+<text x="40" y="44" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#202124">Vila Vitória — Pipeline de Dados</text>
+<text x="40" y="68" font-family="Arial, sans-serif" font-size="13" fill="#5f6368">Da produção (ERP/WMS) ao consumo em dashboards e agentes de IA</text>
+
+<!-- ============ PRODUÇÃO ============ -->
+<rect x="40" y="110" width="180" height="560" rx="16" fill="#f1f3f4" stroke="#9aa0a6" stroke-width="1.5"/>
+<text x="130" y="140" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#3c4043" text-anchor="middle">🏭 PRODUÇÃO</text>
+
+<rect x="65" y="300" width="130" height="60" rx="10" fill="#ffffff" stroke="#9aa0a6" stroke-width="1"/>
+<text x="130" y="325" font-family="Arial, sans-serif" font-size="13" font-weight="600" fill="#202124" text-anchor="middle">ERP Sankhya</text>
+<text x="130" y="343" font-family="Arial, sans-serif" font-size="11" fill="#5f6368" text-anchor="middle">Produção</text>
+
+<rect x="65" y="400" width="130" height="60" rx="10" fill="#ffffff" stroke="#9aa0a6" stroke-width="1"/>
+<text x="130" y="425" font-family="Arial, sans-serif" font-size="13" font-weight="600" fill="#202124" text-anchor="middle">WMS</text>
+<text x="130" y="443" font-family="Arial, sans-serif" font-size="11" fill="#5f6368" text-anchor="middle">Logística</text>
+
+<!-- ============ ORACLE STAGING ============ -->
+<rect x="260" y="110" width="330" height="560" rx="16" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.5"/>
+<text x="425" y="140" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#174ea6" text-anchor="middle">📦 ORACLE STAGING</text>
+
+<rect x="285" y="200" width="280" height="56" rx="10" fill="#ffffff" stroke="#1a73e8" stroke-width="1"/>
+<text x="425" y="223" font-family="Arial, sans-serif" font-size="13" font-weight="600" fill="#174ea6" text-anchor="middle">Procedures full / incremental</text>
+<text x="425" y="240" font-family="Arial, sans-serif" font-size="11" fill="#4285f4" text-anchor="middle">Leem via dblink</text>
+
+<rect x="285" y="290" width="280" height="56" rx="10" fill="#ffffff" stroke="#1a73e8" stroke-width="1"/>
+<text x="425" y="313" font-family="Arial, sans-serif" font-size="13" font-weight="600" fill="#174ea6" text-anchor="middle">Tabelas de staging</text>
+<text x="425" y="330" font-family="Arial, sans-serif" font-size="11" fill="#4285f4" text-anchor="middle">16 tabelas documentadas</text>
+
+<rect x="285" y="380" width="280" height="56" rx="10" fill="#ffffff" stroke="#1a73e8" stroke-width="1"/>
+<text x="425" y="403" font-family="Arial, sans-serif" font-size="13" font-weight="600" fill="#174ea6" text-anchor="middle">Views de exposição</text>
+<text x="425" y="420" font-family="Arial, sans-serif" font-size="11" fill="#4285f4" text-anchor="middle">Prontas para consumo</text>
+
+<line x1="425" y1="256" x2="425" y2="290" stroke="#1a73e8" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+<line x1="425" y1="346" x2="425" y2="380" stroke="#1a73e8" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+
+<!-- ============ DW BI ============ -->
+<rect x="630" y="110" width="240" height="260" rx="16" fill="#fef7e0" stroke="#e37400" stroke-width="1.5"/>
+<text x="750" y="140" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#8a4a00" text-anchor="middle">🏢 DW BI — ORACLE</text>
+
+<rect x="655" y="180" width="190" height="56" rx="10" fill="#ffffff" stroke="#e37400" stroke-width="1"/>
+<text x="750" y="213" font-family="Arial, sans-serif" font-size="13" font-weight="600" fill="#8a4a00" text-anchor="middle">Dimensões</text>
+
+<rect x="655" y="260" width="190" height="56" rx="10" fill="#ffffff" stroke="#e37400" stroke-width="1"/>
+<text x="750" y="293" font-family="Arial, sans-serif" font-size="13" font-weight="600" fill="#8a4a00" text-anchor="middle">Fatos</text>
+
+<!-- ============ DW IA ============ -->
+<rect x="630" y="410" width="240" height="260" rx="16" fill="#e6f4ea" stroke="#1e8e3e" stroke-width="1.5"/>
+<text x="750" y="440" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#0d652d" text-anchor="middle">🤖 DW IA — SUPABASE</text>
+
+<rect x="655" y="480" width="190" height="60" rx="10" fill="#ffffff" stroke="#1e8e3e" stroke-width="1"/>
+<text x="750" y="503" font-family="Arial, sans-serif" font-size="13" font-weight="600" fill="#0d652d" text-anchor="middle">15 scripts Python</text>
+<text x="750" y="521" font-family="Arial, sans-serif" font-size="11" fill="#1e8e3e" text-anchor="middle">oracledb + dotenv</text>
+
+<rect x="655" y="570" width="190" height="60" rx="10" fill="#ffffff" stroke="#1e8e3e" stroke-width="1"/>
+<text x="750" y="593" font-family="Arial, sans-serif" font-size="13" font-weight="600" fill="#0d652d" text-anchor="middle">PostgreSQL</text>
+<text x="750" y="611" font-family="Arial, sans-serif" font-size="11" fill="#1e8e3e" text-anchor="middle">schema dw_ia</text>
+
+<line x1="750" y1="540" x2="750" y2="570" stroke="#1e8e3e" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+
+<!-- n8n orquestrador -->
+<rect x="500" y="700" width="140" height="44" rx="22" fill="#f3e8fd" stroke="#8430ce" stroke-width="1.5"/>
+<text x="570" y="727" font-family="Arial, sans-serif" font-size="12" font-weight="600" fill="#5b1a94" text-anchor="middle">⚙️ n8n — 08h diário</text>
+
+<path d="M 570 700 L 570 655 L 655 555" fill="none" stroke="#8430ce" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-purple)"/>
+
+<!-- ============ CONSUMO ============ -->
+<rect x="1000" y="110" width="330" height="560" rx="16" fill="#fce8e6" stroke="#d93025" stroke-width="1.5"/>
+<text x="1165" y="140" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#a50e0e" text-anchor="middle">📊 CONSUMO</text>
+
+<rect x="1025" y="220" width="280" height="70" rx="10" fill="#ffffff" stroke="#d93025" stroke-width="1"/>
+<text x="1165" y="248" font-family="Arial, sans-serif" font-size="13" font-weight="600" fill="#a50e0e" text-anchor="middle">Power BI</text>
+<text x="1165" y="266" font-family="Arial, sans-serif" font-size="11" fill="#d93025" text-anchor="middle">5 dashboards operacionais</text>
+<text x="1165" y="282" font-family="Arial, sans-serif" font-size="10" fill="#ea8f8c" text-anchor="middle">Vendas · Estoque · SAC · Frete · Produtividade</text>
+
+<rect x="1025" y="500" width="280" height="70" rx="10" fill="#ffffff" stroke="#d93025" stroke-width="1"/>
+<text x="1165" y="528" font-family="Arial, sans-serif" font-size="13" font-weight="600" fill="#a50e0e" text-anchor="middle">Agentes de IA</text>
+<text x="1165" y="546" font-family="Arial, sans-serif" font-size="11" fill="#d93025" text-anchor="middle">Compras &amp; Comercial</text>
+<text x="1165" y="562" font-family="Arial, sans-serif" font-size="10" fill="#ea8f8c" text-anchor="middle">Isolado dos schemas de produção</text>
+
+<!-- ============ CONEXÕES ENTRE BLOCOS ============ -->
+
+<!-- Produção -> Staging -->
+<path d="M 195 330 L 285 228" fill="none" stroke="#5f6368" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="215" y="270" font-family="Arial, sans-serif" font-size="10" fill="#5f6368">dblink</text>
+
+<path d="M 195 430 L 285 228" fill="none" stroke="#5f6368" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+<!-- Staging -> DW BI -->
+<path d="M 565 400 L 630 208" fill="none" stroke="#e37400" stroke-width="1.5" marker-end="url(#arrow-amber)"/>
+<text x="575" y="300" font-family="Arial, sans-serif" font-size="10" fill="#e37400">procedures</text>
+
+<path d="M 565 408 L 630 288" fill="none" stroke="#e37400" stroke-width="1.5" marker-end="url(#arrow-amber)"/>
+
+<!-- Staging -> DW IA -->
+<path d="M 565 415 L 655 510" fill="none" stroke="#1e8e3e" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow-green)"/>
+<text x="580" y="470" font-family="Arial, sans-serif" font-size="10" fill="#1e8e3e">lido via Python</text>
+
+<!-- DW BI -> Power BI -->
+<line x1="845" y1="208" x2="1025" y2="248" stroke="#d93025" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="845" y1="288" x2="1025" y2="258" stroke="#d93025" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+<!-- DW IA -> Agentes IA -->
+<line x1="845" y1="600" x2="1025" y2="535" stroke="#d93025" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+<!-- Legenda -->
+<text x="40" y="700" font-family="Arial, sans-serif" font-size="11" fill="#5f6368">━━ fluxo de dados direto</text>
+<text x="220" y="700" font-family="Arial, sans-serif" font-size="11" fill="#5f6368">┅┅ orquestração / leitura assíncrona</text>
+
+</svg>

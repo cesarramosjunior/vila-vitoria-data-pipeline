@@ -1,0 +1,122 @@
+-- ============================================================
+-- Procedure: USP_DW_CARGA_FATOS_TROCA_AUDITORIA
+-- Schema: DW_BI
+-- Papel: Popula dois fatos de auditoria de troca:
+--        1) FENTRADAS_TROCA_AUDITORIA — incremental via MERGE
+--           (insere, atualiza e remove o que saiu da origem)
+--        2) FSAIDAS_TROCA_AUDITORIA — full (TRUNCATE + INSERT)
+-- ============================================================
+
+create or replace PROCEDURE USP_DW_CARGA_FATOS_TROCA_AUDITORIA AS 
+BEGIN
+
+-- POPULANDO A TABELA FENTRADAS_TROCA_AUDITORIA
+MERGE INTO 
+--DESTINO (MINHA TABELA FENTRADAS_TROCA_AUDITORIA DO DW)
+FENTRADAS_TROCA_AUDITORIA D
+USING
+-- BASE DE ORIGEM DO STAGING
+(
+    SELECT
+        NUNOTA,
+        CODPROD,
+        CODCOMPRADOR,
+        LOCALORIG,
+        LOCALDEST,
+        COD_ORIGEM_TROCA,
+        COD_MOTIVO_TROCA,
+        DTNEG,
+        QTDNEG,
+        VLRUNIT,
+        VLRTOT,
+        VLRICMS,
+        VLR_COM_ICMS,
+        SEQUENCIA
+    FROM 
+        BI_ST.FENTRADAS_TROCA_AUDITORIA
+) O
+-- RELACIONANDO DESTINO COM A BASE DE ORIGEM
+ON 
+(
+        D.NUNOTA   = O.NUNOTA 
+    AND D.SEQUENCIA = O.SEQUENCIA
+)
+-- QUANDO TIVER MESMA NUNOTA + SEQUENCIA NO DESTINO EM RELAÇÃO A ORIGEM, FAÇA APENAS A ATUALIZAÇÃO PRA NÃO GERAR DUPLICIDADE
+WHEN MATCHED THEN
+    UPDATE SET
+        D.CODCOMPRADOR              = O.CODCOMPRADOR,
+        D.LOCALORIG                 = O.LOCALORIG,
+        D.LOCALDEST                 = O.LOCALDEST,
+        D.COD_ORIGEM_TROCA          = O.COD_ORIGEM_TROCA,
+        D.COD_MOTIVO_TROCA          = O.COD_MOTIVO_TROCA,
+        D.DTNEG                     = O.DTNEG,
+        D.QTDNEG                    = O.QTDNEG,
+        D.VLRUNIT                   = O.VLRUNIT,
+        D.VLRTOT                    = O.VLRTOT,
+        D.VLRICMS                   = O.VLRICMS,
+        D.VLR_COM_ICMS              = O.VLR_COM_ICMS
+-- QUANDO NÃO EXISTIR MESMA NUNOTA + SEQUENCIA NO DESTINO EM RELAÇÃO A ORIGEM, AÍ SIM FAÇA O INSERT DESSAS LINHAS.
+WHEN NOT MATCHED THEN
+    INSERT
+    (
+        NUNOTA,
+        CODPROD,
+        CODCOMPRADOR,
+        LOCALORIG,
+        LOCALDEST,
+        COD_ORIGEM_TROCA,
+        COD_MOTIVO_TROCA,
+        DTNEG,
+        QTDNEG,
+        VLRUNIT,
+        VLRTOT,
+        VLRICMS,
+        VLR_COM_ICMS,
+        SEQUENCIA
+    )
+VALUES
+    (
+        O.NUNOTA,
+        O.CODPROD,
+        O.CODCOMPRADOR,
+        O.LOCALORIG,
+        O.LOCALDEST,
+        O.COD_ORIGEM_TROCA,
+        O.COD_MOTIVO_TROCA,
+        O.DTNEG,
+        O.QTDNEG,
+        O.VLRUNIT,
+        O.VLRTOT,
+        O.VLRICMS,
+        O.VLR_COM_ICMS,
+        O.SEQUENCIA
+    );
+
+-- QUANDO EXISTIR NUNOTA + SEQUENCIA NO DESTINO E NÃO EXISTIR MAIS NA ORIGEM, FAÇA O DELETE
+DELETE FROM FENTRADAS_TROCA_AUDITORIA D
+WHERE NOT EXISTS
+(
+    SELECT 1
+    FROM BI_ST.FENTRADAS_TROCA_AUDITORIA O
+    WHERE D.NUNOTA     = O.NUNOTA
+      AND D.SEQUENCIA  = O.SEQUENCIA
+);
+
+--POPULANDO TABELA FSAIDAS_TROCA_AUDITORIA
+EXECUTE IMMEDIATE 'TRUNCATE TABLE FSAIDAS_TROCA_AUDITORIA';
+INSERT INTO FSAIDAS_TROCA_AUDITORIA
+(
+    NUMNOTA,
+    DTENTSAI,
+    COD_TIPO_SAIDA,
+    CODPROD,
+    QTDNEG,
+    LOCALORIG,
+    LOCALDEST,
+    CODCOMPRADOR,
+    VALOR_COM_ICMS
+)
+SELECT * FROM BI_ST.FSAIDAS_TROCA_AUDITORIA;
+
+COMMIT;
+END;

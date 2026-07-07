@@ -1,0 +1,82 @@
+-- ============================================================
+-- View: FRETORNOS_SAC
+-- Schema: BI_ST (Oracle Staging)
+-- Papel: Ocorrências de SAC vinculadas a pedidos — cruza
+--        atendimento, ordem de carga, transportadora e prazo
+--        de resolução (SLA)
+-- ============================================================
+
+CREATE OR REPLACE FORCE EDITIONABLE VIEW "BI_ST"."FRETORNOS_SAC" (
+    "NUREL",
+    "COD_CLIENTE",
+    "PEDIDO",
+    "AD_TIPO",
+    "TIPO_ENTREGA",
+    "ORDEMCARGA",
+    "COD_TRANSPORTADORA",
+    "COD_REGIAO",
+    "COD_OCORRENCIA",
+    "COD_CENTRO_DE_RESULTADO",
+    "COD_USUARIO",
+    "COD_VENDEDOR",
+    "COD_ATENDENTE",
+    "SITUACAO",
+    "PENDENTE",
+    "DATA ABERTURA OCORRENCIA",
+    "DATA FECHAMENTO OCORRENCIA",
+    "STATUS_PRAZO",
+    "COMENTARIOS"
+) AS
+SELECT DISTINCT
+      T.NUREL
+    , T.CODPARC     AS "COD_CLIENTE"
+    , T.AD_NUNOTA   AS "PEDIDO"
+    , T.AD_TIPO
+
+    , CASE
+          WHEN O.AD_TIPENTREGA IS NULL THEN 'ST'
+          ELSE O.AD_TIPENTREGA
+      END AS "TIPO_ENTREGA"
+
+    , CASE
+          WHEN O.ORDEMCARGA IS NULL THEN CAST(0 AS INT)
+          ELSE CAST(C.ORDEMCARGA AS INT)
+      END AS "ORDEMCARGA"
+
+    , CASE
+          WHEN O.CODPARCTRANSP IS NULL THEN CAST(0 AS INT)
+          ELSE CAST(O.CODPARCTRANSP AS INT)
+      END AS "COD_TRANSPORTADORA"
+
+    , CASE
+          WHEN O.CODREG IS NULL THEN CAST(0 AS INT)
+          ELSE CAST(O.CODREG AS INT)
+      END AS "COD_REGIAO"
+
+    , T.CODHIST     AS "COD_OCORRENCIA"
+    , C.CODCENCUS   AS "COD_CENTRO_DE_RESULTADO"
+    , T.CODUSU      AS "COD_USUARIO"
+    , C.CODVEND     AS "COD_VENDEDOR"
+    , T.CODATENDENTE AS "COD_ATENDENTE"
+    , T.SITUACAO
+    , T.PENDENTE
+    , TO_CHAR(T.AD_DTCRIACAO, 'DD/MM/YYYY')                        AS "DATA ABERTURA OCORRENCIA"
+    , TO_CHAR(NVL(T.AD_DTSOLUCAO, T.AD_DTRESOLUCAO), 'DD/MM/YYYY')  AS "DATA FECHAMENTO OCORRENCIA"
+
+    , CASE
+          WHEN S.SITUACAO IS NULL THEN 'SEM PRAZO'
+          ELSE S.SITUACAO
+      END AS "STATUS_PRAZO"
+
+    , T.COMENTARIOS
+
+FROM TGFTEL T
+
+LEFT JOIN TGFCAB           C ON C.NUNOTA      = T.AD_NUNOTA
+LEFT JOIN TGFORD           O ON O.ORDEMCARGA  = C.ORDEMCARGA
+LEFT JOIN VW_VV_PRAZODESAC S ON S.NUREL       = T.NUREL
+
+WHERE T.AD_DTCRIACAO >= TRUNC(ADD_MONTHS(SYSDATE, -12), 'YYYY')  -- primeiro dia do ano anterior
+  AND T.AD_DTCRIACAO < TRUNC(SYSDATE)                             -- até o dia anterior ao atual
+  AND T.AD_TIPO = '4'
+  AND T.AD_NUNOTA IS NOT NULL;

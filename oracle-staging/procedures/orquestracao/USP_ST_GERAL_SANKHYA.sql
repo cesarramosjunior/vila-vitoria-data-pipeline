@@ -1,0 +1,70 @@
+-- ============================================================
+-- Procedure: USP_ST_GERAL_SANKHYA
+-- Schema: BI_ST (Oracle Staging)
+-- Papel: Orquestra a execução de todas as procedures de carga
+--        do staging vindas do ERP principal (Sankhya)
+-- ============================================================
+
+create or replace PROCEDURE USP_ST_GERAL_SANKHYA AS
+BEGIN
+    USP_ST_TGFCAB;
+    USP_ST_TGFHTE;
+    USP_ST_TGFORD;
+    USP_ST_TGFPAR;
+    USP_ST_TGFTEL;
+    USP_ST_TGFVEN;
+    USP_ST_TSICID;
+    USP_ST_TSIEND;
+    USP_ST_TSIREG;
+    USP_ST_TSIUSU;
+    USP_ST_VW_VV_PRAZODESAC;
+    USP_ST_AD_FECFRE;
+    USP_VV_IND_EXPEDICAO_DESPESA;
+    USP_ST_TGFVEI;
+    USP_ST_FUSIONTRAK_INT_EVENTOS;
+    USP_ST_TSICUS;
+    USP_ST_TGFVAR;
+    USP_ST_AD_TVVCLA;
+    USP_ST_TDDOPC;
+    USP_ST_TGFPPA;
+    USP_ST_TGFTPP;
+    USP_ST_TGFPRO;
+    USP_ST_TGFGRU;
+    USP_ST_AD_TVVCTP;
+    USP_ST_AD_TVVSTP;
+    USP_ST_AD_TVVPRO;
+    USP_ST_AD_TVVCCP;
+    USP_ST_TGFRGV;
+    USP_ST_TGFTOP;
+    USP_ST_TGFIMN;
+    USP_ST_TGFVAR;
+    USP_ST_TGFEMP;
+    USP_ST_TSIPAR;
+    USP_ST_TSIUFS;
+    USP_ST_TSIBAI;
+    USP_ST_TGFCPL;
+    USP_ST_TGFCTT;
+    USP_ST_AD_TVVCVP;
+    USP_ST_TGFRPV;
+    USP_ST_AD_METAS;
+    USP_ST_AD_VENDEDORESMETA;
+    USP_ST_TGFFIN;
+    USP_ST_VGFCAB;
+    USP_ST_AD_TGFCUSHIST;
+    USP_ST_TGFCUS;
+    USP_ST_TGFEST;
+    USP_ST_AD_TVVEPL;
+    USP_ST_TGFCUS;
+    USP_ST_TGFLOC;
+    USP_ST_TMIMET;
+    USP_ST_TMIIND;
+    USP_ST_TMIUNG;
+    USP_ST_TGFCAB_TROCA;
+    USP_ST_TGFIXN;
+    USP_ST_AD_PREDIN2;
+    USP_ST_TGFORD_PRODUTIVIDADE_OP;
+    USP_ST_AD_CONTREC;
+    USP_ST_AD_TVVMFM;
+    USP_ST_AD_TABFRE;
+    COMMIT;
+END;
